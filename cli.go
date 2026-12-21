@@ -525,7 +525,7 @@ func runSSG(args ssgArgs) error {
 	}
 	// Unified parallel queue: process all files (convert+render for .md/.adoc,
 	// copy for static files, git dates for pageclass.PageCopy)
-	pages, err := processAllFiles(allFiles, args.inputDir, stage, args.workers, assetMatcher, eng, siteGo)
+	pages, err := processAllFiles(allFiles, args.inputDir, stage, args.workers, assetMatcher)
 	if err != nil {
 		return fmt.Errorf("process files: %w", err)
 	}

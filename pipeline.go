@@ -33,17 +33,6 @@ const dateLayout = "2006-01-02" // Go reference time: YYYY-MM-DD
 // Frontmatter is the shared frontmatter model used by both the SSG and serve.
 type Frontmatter = frontmatter.Frontmatter
 
-// toString converts an any value to string, returning "" for nil.
-func toString(v any) string {
-	if v == nil {
-		return ""
-	}
-	if s, ok := v.(string); ok {
-		return s
-	}
-	return fmt.Sprint(v)
-}
-
 // hasBlankKeywords returns true if the keyword slice is empty or contains
 // only blank strings.
 func hasBlankKeywords(kw []string) bool {
@@ -115,7 +104,7 @@ func walkFiles(inputDir, outputDir string, filter *globstar.Filter) ([]string, e
 }
 
 // processAllFiles converts source files, copies static files, and returns pages in input order.
-func processAllFiles(paths []string, inputDir, outputDir string, workers int, assetMatcher *globstar.Matcher, eng *templates.Engine, siteGo templates.SiteConfig) ([]*InputPage, error) {
+func processAllFiles(paths []string, inputDir, outputDir string, workers int, assetMatcher *globstar.Matcher) ([]*InputPage, error) {
 	// Pre-allocate output slice to preserve order
 	pages := make([]*InputPage, len(paths))
 
@@ -123,7 +112,6 @@ func processAllFiles(paths []string, inputDir, outputDir string, workers int, as
 	var g errgroup.Group
 	g.SetLimit(workers)
 	for idx, rel := range paths {
-		idx, rel := idx, rel
 		g.Go(func() error {
 			ext := filepath.Ext(rel)
 			absPath := filepath.Join(inputDir, rel)
@@ -133,9 +121,9 @@ func processAllFiles(paths []string, inputDir, outputDir string, workers int, as
 			var err error
 			switch ext {
 			case ".md", ".adoc":
-				pg, err = processSourceFile(rel, absPath, ext, inputDir)
+				pg, err = processSourceFile(rel, absPath, ext)
 			default:
-				pg, err = processStaticFile(rel, absPath, assetMatcher, inputDir, outputDir)
+				pg, err = processStaticFile(rel, absPath, assetMatcher, outputDir)
 			}
 			if err != nil {
 				return err
@@ -147,20 +135,12 @@ func processAllFiles(paths []string, inputDir, outputDir string, workers int, as
 	if err := g.Wait(); err != nil {
 		return nil, err
 	}
-
-	// Filter out nil entries (shouldn't happen, but defensive)
-	var valid []*InputPage
-	for _, pg := range pages {
-		if pg != nil {
-			valid = append(valid, pg)
-		}
-	}
-	return valid, nil
+	return pages, nil
 }
 
 // processSourceFile handles a .md or .adoc file: read, parse frontmatter,
 // convert via pandoc/asciidoctor, fetch git dates, and build InputPage.
-func processSourceFile(rel, absPath, ext, inputDir string) (*InputPage, error) {
+func processSourceFile(rel, absPath, ext string) (*InputPage, error) {
 	data, err := os.ReadFile(absPath)
 	if err != nil {
 		return nil, fmt.Errorf("read %s: %w", rel, err)
@@ -280,7 +260,7 @@ func processSourceFile(rel, absPath, ext, inputDir string) (*InputPage, error) {
 
 // processStaticFile handles a non-conversion file: fetch git dates (if pageclass.PageCopy),
 // copy file verbatim to output, and build InputPage.
-func processStaticFile(rel, absPath string, assetMatcher *globstar.Matcher, inputDir, outputDir string) (*InputPage, error) {
+func processStaticFile(rel, absPath string, assetMatcher *globstar.Matcher, outputDir string) (*InputPage, error) {
 	pt := pageclass.ClassifyStatic(rel, assetMatcher)
 
 	// Fetch git dates for pageclass.PageCopy (sitemap lastmod); skip for pageclass.PageAsset
@@ -412,7 +392,7 @@ func renderPage(eng *templates.Engine, pg *InputPage, site templates.SiteConfig)
 	bodyClass := []string{"page-" + strings.ReplaceAll(pg.Stem, ".", "-")}
 
 	// Build footer updated text
-	footerUpdated := toString(pg.Front.Raw["footer_updated"])
+	footerUpdated := pg.Front.Raw["footer_updated"]
 	if footerUpdated == "" {
 		footerUpdated = "Last updated " + pg.ModDate.UTC().Format("2006-01-02")
 	}
