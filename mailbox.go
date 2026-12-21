@@ -55,13 +55,10 @@ func LoadComments(cfg MailboxConfig, pages []*InputPage) map[string][]string {
 
 	// Build LUID-to-recipient map (case-insensitive)
 	luidToRecipient := make(map[string]string)
-	recipientToLuid := make(map[string]string)
 	for _, pg := range pages {
 		if cfg.CommentsEmail != "" {
 			luid := pg.PageLUID()
-			email := fmt.Sprintf(cfg.CommentsEmail, luid)
-			luidToRecipient[strings.ToLower(email)] = luid
-			recipientToLuid[luid] = email
+			luidToRecipient[strings.ToLower(fmt.Sprintf(cfg.CommentsEmail, luid))] = luid
 		}
 	}
 

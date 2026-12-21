@@ -61,11 +61,6 @@ func matchParts(parts, segs []string) bool {
 	return err == nil && ok && matchParts(parts[1:], segs[1:])
 }
 
-// String returns the slash-separated pattern string.
-func (p *Pattern) String() string {
-	return strings.Join(p.parts, "/")
-}
-
 // IsHidden returns true if any path segment starts with '.'.
 func IsHidden(path string) bool {
 	for _, seg := range strings.Split(filepath.ToSlash(path), "/") {

@@ -29,13 +29,6 @@ func TestCompile(t *testing.T) {
 	}
 }
 
-func TestPatternString(t *testing.T) {
-	p, _ := Compile("a/b/**/*.md")
-	if got := p.String(); got != "a/b/**/*.md" {
-		t.Errorf("Pattern.String() = %q, want %q", got, "a/b/**/*.md")
-	}
-}
-
 // ---------------------------------------------------------------------------
 // Pattern.Match
 // ---------------------------------------------------------------------------

@@ -142,9 +142,6 @@ func titleFromSource(sourceName string) string {
 func H1Title(body string) string {
 	for _, line := range strings.Split(body, "\n") {
 		trimmed := strings.TrimSpace(line)
-		if strings.HasPrefix(trimmed, "## ") || strings.HasPrefix(trimmed, "##\t") {
-			continue
-		}
 		if strings.HasPrefix(trimmed, "# ") || strings.HasPrefix(trimmed, "#\t") {
 			return strings.TrimSpace(trimmed[2:])
 		}

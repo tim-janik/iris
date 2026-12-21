@@ -36,8 +36,6 @@ func DefaultConfig() Config {
 
 // Result holds the disassembled HTML output from pandoc.
 type Result struct {
-	// Full standalone HTML document
-	HTML string
 	// First <h1> from body (used as page header)
 	Header string
 	// Body content without the first <h1>
@@ -52,15 +50,10 @@ type Result struct {
 }
 
 // Convert runs pandoc on the given text and returns the full HTML.
-// The inputFormat overrides cfg.InputFormat if non-empty.
-func Convert(cfg Config, data []byte, inputFormat string) (string, error) {
-	return ConvertWithTitle(cfg, data, inputFormat, "")
-}
-
-// ConvertWithTitle is like Convert, but passes a title to pandoc only when
-// title is non-empty. The argument is passed directly (not through a shell),
-// so source metadata cannot become command-line syntax.
-func ConvertWithTitle(cfg Config, data []byte, inputFormat, title string) (string, error) {
+// The inputFormat overrides cfg.InputFormat if non-empty. A non-empty title is
+// passed directly (not through a shell), so source metadata cannot become
+// command-line syntax.
+func Convert(cfg Config, data []byte, inputFormat, title string) (string, error) {
 	cmd := exec.Command("pandoc")
 	inFmt := cfg.InputFormat
 	if inputFormat != "" {
@@ -84,20 +77,14 @@ func ConvertWithTitle(cfg Config, data []byte, inputFormat, title string) (strin
 	return stdout.String(), nil
 }
 
-// ConvertAndDisassemble runs pandoc and parses the output into structured fields.
-// The inputFormat overrides cfg.InputFormat if non-empty.
-func ConvertAndDisassemble(cfg Config, data []byte, inputFormat string) (*Result, error) {
-	return ConvertAndDisassembleWithTitle(cfg, data, inputFormat, "")
-}
-
-// ConvertAndDisassembleWithTitle is the title-aware disassembling variant.
-func ConvertAndDisassembleWithTitle(cfg Config, data []byte, inputFormat, title string) (*Result, error) {
-	htmlStr, err := ConvertWithTitle(cfg, data, inputFormat, title)
+// ConvertAndDisassemble runs Convert and parses the output into structured fields.
+func ConvertAndDisassemble(cfg Config, data []byte, inputFormat, title string) (*Result, error) {
+	htmlStr, err := Convert(cfg, data, inputFormat, title)
 	if err != nil {
 		return nil, err
 	}
 
-	r := &Result{HTML: htmlStr}
+	r := &Result{}
 	doc, err := htmlutil.Parse(htmlStr)
 	if err != nil {
 		return nil, fmt.Errorf("parse HTML: %w", err)
