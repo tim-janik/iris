@@ -167,16 +167,7 @@ func processSourceFile(rel, absPath, ext, inputDir string) (*InputPage, error) {
 	}
 
 	fm, body := frontmatter.Parse(data, rel)
-	if ext == ".adoc" && fm.TitleSynthesized {
-		// AsciiDoc: synthesize the title the way asciidoctor extracts it (first
-		// heading of any level) instead of the filename stem, so templates and
-		// the issue dashboard see the same title asciidoctor would produce,
-		// without running asciidoctor. No cmdline title is passed to
-		// asciidoctor (it derives the title from the document itself).
-		if t := adoc.TitleFromSource(data); t != "" {
-			fm.Title = t
-		}
-	} else if fm.TitleSynthesized && frontmatter.H1Title(body) != "" {
+	if ext != ".adoc" && fm.TitleSynthesized && frontmatter.H1Title(body) != "" {
 		// The document already supplies its title through an H1. Do not pass
 		// the synthesized filename title to pandoc, which would duplicate it.
 		fm.Title = ""
