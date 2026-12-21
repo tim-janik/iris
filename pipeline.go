@@ -206,7 +206,7 @@ func processSourceFile(rel, absPath, ext, inputDir string) (*InputPage, error) {
 			// because pandoc already reads it from the document metadata.
 			pandocTitle = fm.Title
 		}
-		rendered, err = pandoc.ConvertAndDisassembleWithTitle(pandoc.DefaultConfig(), data, "", pandocTitle)
+		rendered, err = pandoc.ConvertAndDisassemble(pandoc.DefaultConfig(), data, "", pandocTitle)
 		if err != nil {
 			return nil, fmt.Errorf("pandoc %s: %w", rel, err)
 		}

@@ -581,7 +581,7 @@ func (s *Server) Handler() (http.Handler, error) {
 			if fm.TitleSynthesized {
 				pandocTitle = fm.Title
 			}
-			htmlStr, convErr := pandoc.ConvertWithTitle(cfg, data, "", pandocTitle)
+			htmlStr, convErr := pandoc.Convert(cfg, data, "", pandocTitle)
 			if convErr != nil {
 				log.Printf("[500] %s -> %s: %v", urlPath, absPath, convErr)
 				http.Error(w, fmt.Sprintf("Internal Server Error: %v", convErr), http.StatusInternalServerError)
