@@ -202,7 +202,7 @@ func serveMain() {
 	if _, err := os.Stat(filepath.Join(args.root, defaultConfigPath)); err == nil {
 		configFile = filepath.Join(args.root, defaultConfigPath)
 	}
-	site := loadSiteConfig(args.root, configFile)
+	site := loadSiteConfig(configFile)
 
 	srv := &serve.Server{
 		Root:            args.root,
@@ -468,7 +468,7 @@ func runSSG(args ssgArgs) error {
 	if err != nil {
 		return fmt.Errorf("init templates: %w", err)
 	}
-	site, err := loadSiteConfigChecked(args.inputDir, args.configFile)
+	site, err := loadSiteConfigChecked(args.configFile)
 	if err != nil {
 		return err
 	}

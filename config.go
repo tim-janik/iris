@@ -59,8 +59,8 @@ func defaultSiteConfig() SiteConfig {
 // loadSiteConfig loads site configuration from a TOML file.
 // If configFile is empty, returns default configuration without reading any file.
 // Fields not present in the file keep their default values.
-func loadSiteConfig(inputDir, configFile string) SiteConfig {
-	site, err := loadSiteConfigChecked(inputDir, configFile)
+func loadSiteConfig(configFile string) SiteConfig {
+	site, err := loadSiteConfigChecked(configFile)
 	if err != nil {
 		log.Printf("failed to read config %s, using defaults: %v", configFile, err)
 		return defaultSiteConfig()
@@ -73,7 +73,7 @@ func loadSiteConfig(inputDir, configFile string) SiteConfig {
 	return site
 }
 
-func loadSiteConfigChecked(inputDir, configFile string) (SiteConfig, error) {
+func loadSiteConfigChecked(configFile string) (SiteConfig, error) {
 	site := defaultSiteConfig()
 
 	if configFile == "" {

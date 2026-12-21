@@ -25,7 +25,7 @@ desc_len = -1
 	oldWriter := log.Writer()
 	log.SetOutput(&logs)
 	defer log.SetOutput(oldWriter)
-	cfg := loadSiteConfig(dir, path)
+	cfg := loadSiteConfig(path)
 	def := defaultSiteConfig()
 	if cfg.TeaserLen != def.TeaserLen {
 		t.Errorf("TeaserLen = %d, want default %d", cfg.TeaserLen, def.TeaserLen)
