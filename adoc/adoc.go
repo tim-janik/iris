@@ -46,16 +46,12 @@ func DefaultConfig() Config {
 
 // Result holds the disassembled HTML output from asciidoctor.
 type Result struct {
-	// Full standalone HTML document
-	HTML string
 	// Page title (from <title>)
 	Title string
 	// Body content (#content div)
 	Content string
 	// Header content (#header div)
 	Header string
-	// Footer text (#footer-text div)
-	FooterUpdated string
 	// Keywords from <meta name="keywords">
 	Keywords []string
 }
@@ -99,7 +95,7 @@ func ConvertAndDisassemble(cfg Config, adoc []byte) (*Result, error) {
 		return nil, err
 	}
 
-	r := &Result{HTML: htmlStr}
+	r := &Result{}
 	doc, err := htmlutil.Parse(htmlStr)
 	if err != nil {
 		return nil, fmt.Errorf("parse HTML: %w", err)
@@ -108,7 +104,6 @@ func ConvertAndDisassemble(cfg Config, adoc []byte) (*Result, error) {
 	r.Title = extractTitle(doc)
 	r.Header = extractHeader(doc)
 	r.Content = extractContent(doc)
-	r.FooterUpdated = extractFooter(doc)
 	r.Keywords = extractKeywords(doc)
 
 	return r, nil
@@ -170,15 +165,6 @@ func extractContent(doc *html.Node) string {
 		result += "\n" + htmlutil.Serialize(footnotes)
 	}
 	return strings.TrimSpace(result)
-}
-
-// extractFooter returns text from <div id="footer-text">.
-func extractFooter(doc *html.Node) string {
-	footer := htmlutil.FindByID(doc, "footer-text")
-	if footer == nil {
-		return ""
-	}
-	return htmlutil.Text(footer)
 }
 
 // extractKeywords returns keywords from <meta name="keywords">.

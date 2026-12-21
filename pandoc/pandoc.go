@@ -36,8 +36,6 @@ func DefaultConfig() Config {
 
 // Result holds the disassembled HTML output from pandoc.
 type Result struct {
-	// Full standalone HTML document
-	HTML string
 	// First <h1> from body (used as page header)
 	Header string
 	// Body content without the first <h1>
@@ -86,7 +84,7 @@ func ConvertAndDisassemble(cfg Config, data []byte, inputFormat, title string) (
 		return nil, err
 	}
 
-	r := &Result{HTML: htmlStr}
+	r := &Result{}
 	doc, err := htmlutil.Parse(htmlStr)
 	if err != nil {
 		return nil, fmt.Errorf("parse HTML: %w", err)
