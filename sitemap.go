@@ -224,13 +224,9 @@ func specialScore(loc string) int {
 // Mirrors Python Page.get_priority(): base 5 + special score + credits, / 10.
 func calcPriority(pg *InputPage, loc string, now time.Time) string {
 	score := specialScore(loc)
-	credits := 0
+	credits := 1 // has an input file, unlike generated dir indexes
 	// Root level credit
 	if pg.Depth == 0 {
-		credits++
-	}
-	// Has input file (not auto-generated)
-	if pg.RelPath != "" {
 		credits++
 	}
 	// Is a post
