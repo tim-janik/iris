@@ -2,7 +2,6 @@
 package pageclass
 
 import (
-	"fmt"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -25,26 +24,6 @@ const (
 	PageCopy                      // static file copied verbatim + sitemap entry (git dates)
 	PageAsset                     // static file copied verbatim, no sitemap entry
 )
-
-// String returns the human-readable name of the page type.
-func (t PageType) String() string {
-	switch t {
-	case PagePost:
-		return "post"
-	case PagePage:
-		return "page"
-	case PageTopIndex:
-		return "topindex"
-	case PageDirIndex:
-		return "dirindex"
-	case PageCopy:
-		return "copy"
-	case PageAsset:
-		return "asset"
-	default:
-		return fmt.Sprintf("unknown(%d)", t)
-	}
-}
 
 // IsPost reports whether this is a blog post page.
 func (t PageType) IsPost() bool {

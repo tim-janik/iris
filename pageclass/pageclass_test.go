@@ -65,25 +65,21 @@ func TestClassifyStatic(t *testing.T) {
 func TestPageTypeMethods(t *testing.T) {
 	tests := []struct {
 		pt             PageType
-		str            string
 		isPost         bool
 		needsRender    bool
 		needsGit       bool
 		needsSitemap   bool
 	}{
-		{PagePost, "post", true, true, true, true},
-		{PagePage, "page", false, true, true, true},
-		{PageTopIndex, "topindex", false, true, false, true},
-		{PageDirIndex, "dirindex", false, true, false, true},
-		{PageCopy, "copy", false, false, true, true},
-		{PageAsset, "asset", false, false, false, false},
+		{PagePost, true, true, true, true},
+		{PagePage, false, true, true, true},
+		{PageTopIndex, false, true, false, true},
+		{PageDirIndex, false, true, false, true},
+		{PageCopy, false, false, true, true},
+		{PageAsset, false, false, false, false},
 	}
 
 	for _, tt := range tests {
 		pt := tt.pt
-		if pt.String() != tt.str {
-			t.Errorf("PageType(%d).String() = %q, want %q", pt, pt.String(), tt.str)
-		}
 		if pt.IsPost() != tt.isPost {
 			t.Errorf("PageType(%d).IsPost() = %v, want %v", pt, pt.IsPost(), tt.isPost)
 		}
